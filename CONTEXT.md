@@ -15,5 +15,7 @@ The in-memory collection `Post`s are added to. The single seam between
 _Avoid_: Database, repository (implies persistence this slice doesn't have).
 
 **createPost**:
-The operation that validates input and adds a new `Post` to the `PostStore`.
+The operation that validates input and builds a new `Post`. Pure — has no
+storage side effect; callers compose storage themselves
+(`store.add(createPost(...))`).
 _Avoid_: addPost, savePost.

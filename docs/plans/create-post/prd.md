@@ -29,12 +29,18 @@ to run.
 ## Implementation Decisions
 
 - Module: `createPost.js` exporting `createPost(input, deps)` and a
-  `PostStore` factory.
-- `PostStore` is in-memory: `{ add(post), all() }` backed by an array — the
-  single seam between the domain function and storage.
+  `createPostStore` factory.
+- `createPostStore` returns an in-memory `PostStore`: `{ add(post), all() }`
+  backed by an array — the single seam between the domain function and
+  storage.
 - `createPost` throws `Error('title is required')` /
-  `Error('body is required')` on missing/empty fields; otherwise builds
-  `{ id, title, body, createdAt }` and adds it to the store.
+  `Error('body is required')` on missing/empty fields; otherwise builds and
+  returns `{ id, title, body, createdAt }`. `createPost` stays pure and has
+  no storage side effect — the caller composes storage explicitly:
+  `store.add(createPost(input, deps))`. (Revised mid-implementation: the
+  first draft had `createPost` optionally call `deps.store.add(post)`
+  internally; code-review flagged this as violating the pure-function
+  design, so it moved to the call site. See `review.md`.)
 - `deps.idGenerator` (default: incrementing counter) and `deps.now` (default:
   `Date.now`) are injectable for deterministic tests — no mocking library.
 - No HTTP layer, no persistence, no auth — see Out of Scope.

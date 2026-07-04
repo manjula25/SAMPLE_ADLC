@@ -19,8 +19,10 @@ it to the store, and returns it. Missing/empty `title` or `body` throws.
       `body`, `createdAt` set correctly.
 - [ ] `createPost({ title: '', body: '...' })` throws `'title is required'`.
 - [ ] `createPost({ title: '...', body: '' })` throws `'body is required'`.
-- [ ] The created `Post` is added to the `PostStore` (`store.all()` includes
-      it).
+- [ ] The caller can compose a created `Post` into a `PostStore`
+      (`store.add(createPost(...))`, then `store.all()` includes it).
+      `createPost` itself has no storage side effect — see `review.md` for
+      why this moved from "createPost adds to the store" to caller-composed.
 - [ ] Injected `idGenerator`/`now` are used instead of the real defaults
       when supplied, proving the determinism seam works.
 
